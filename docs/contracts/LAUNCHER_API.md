@@ -395,6 +395,56 @@ entry's pane at the right; a hint bar at the bottom (A `text.select` / `text.ok`
   `report.reasons`) and then `report.send`, and sends `report`; **Copy Report** (`player.copyReport` with
   `player.copyReportCaption`; when `canCopyReport`): sends `copyReport`. There is no Add Friend here. A player who
   leaves the lobby disappears from `players`: an open player pane closes.
+- **Friends sidebar** (additive: the view's optional `friends`; a launcher without it: no sidebar, no Y hint). The
+  launcher's own friends panel (`Views/FriendsPanel.xaml`, from `Mkwmp.Core/FriendsPanelModel.cs`, the same value the
+  window draws), opened as the launcher opens it: Y (F on the keyboard) or RB on the page, a hint `friends.hint` (Y) in
+  the page's bar while `friends.showHint`; B, Y, RB or a tap beside it close it. It slides in from the right over the
+  dimmed page (700 wide, 240 ms in, 180 ms out) with its own hint bar (B `friends.text.close`, A `text.ok`), and holds:
+  the header (`title`, `summary`); without a server (`locked`) only `lockedTitle` and `lockedText`; else on Nextendo
+  `myCodeLabel`, `myCode` with `copy` (`friendCopyCode`), the field (`addHint` as its placeholder, `entry` as its text)
+  with `add` (`friendAdd`), `lobby` (the page shows the Lobby pane), the one line `note` in `noteTone`
+  (`muted` | `good` | `bad`), a spinner while `loading`, `emptyText` when `empty`, then `rows` in their order. The field
+  is typed into with the launcher's on-screen keyboard drawn by the mod (`addTitle`, `entryRule`, `entryMax`;
+  `entryKeys` `gamertag` or `digits`; X backspace, LB shift, Start OK, B cancel; a physical keyboard types into it).
+
+```json
+"friends": {
+  "title": "Friends", "hint": "Friends", "showHint": true,
+  "network": "mkwmp",                     // mkwmp | nextendo
+  "locked": false, "lockedTitle": "Friends live on an MKWMP server", "lockedText": "…",
+  "signedIn": true, "busy": false, "summary": "5 of 8 online",
+  "myCodeLabel": "Your friend code", "myCode": "",                 // Nextendo: "SW-4821-9130-5567"
+  "copy": "Copy", "addHint": "Add a friend by gamertag", "addTitle": "Add a friend: their gamertag", "add": "Add",
+  "entry": "",                            // what the field holds (a text that broke the rule stays)
+  "entryKeys": "gamertag", "entryMax": 16, "entryRule": "3-16 letters, digits, - or _ (no spaces)",
+  "lobby": "Current Lobby", "note": "Friends are kept on the server, …", "noteTone": "muted",
+  "loading": false, "empty": false, "emptyText": "No friends yet. …",
+  "rows": [                               // at most 200, sections included
+    { "kind": "section", "key": "section:requests", "text": "REQUESTS · 2", … },
+    { "kind": "request", "key": "in:Nico", "name": "Nico", "text": "wants to be friends",     // Accept / Decline
+      "initials": "N", "disc": "#FFC0399F", "presence": "none", "state": "offline", "code": "", "favorite": false, "action": "" },
+    { "kind": "friend", "key": "friend:Kai", "name": "Kai", "text": "Racing", "presence": "playing", "state": "playing", … },
+    { "kind": "sent", "key": "out:Carol", "name": "Carol", "text": "request sent", … },        // Cancel
+    { "kind": "nxFriend", "key": "nx:1800000011", "name": "Luna", "text": "Playing MKW · Online",
+      "code": "SW-2071-4456-9902", "favorite": true, "disc": "#7b3ff2", … },                    // A: its menu
+    { "kind": "person", "key": "nxmet:1800000041", "name": "Dario", "text": "SW-3302-7719-4458", "action": "Add", … }
+  ],
+  "text": { "accept": "Accept", "decline": "Decline", "cancel": "Cancel", "remove": "Remove Friend",
+            "removeTitle": "Remove friend?", "removeBody": "{name} will no longer be your friend, …", "removeYes": "Remove",
+            "favorite": "Add to Favorites", "unfavorite": "Remove from Favorites", "block": "Block",
+            "blockTitle": "Block this player?", "blockBody": "{name} is removed from your friends …", "close": "Close",
+            "space": "Space", "ok": "OK", "shift": "Shift", "backspace": "Backspace", "cancelTyping": "Cancel" }
+}
+```
+
+  A row: `section` (a SectionHeader); `request` (Accept, Decline); `friend` (an MKWMP server's: the state at the right
+  in Accent while `playing`, Good while `online`; A opens a menu with Remove Friend); `sent` (Cancel); `nxFriend` (the
+  state under the name, the star of a favourite, `code` at the right; A opens a menu with Add to / Remove from
+  Favorites, Remove Friend, Block); `person` (on Nextendo, faded: a request sent with no button, or a player met with
+  `action` "Add"). `disc`: the avatar's colour (Nextendo's, `#rrggbb`, or the launcher's own); `presence`: the avatar's dot
+  (`online` Good, `playing` Accent, `offline` the disc in Track). The texts are the launcher's catalog entries
+  (`friends.*`, `keyboard.*`, `hint.*`, `common.*`) in the player's language. The mod moves the focus to the next line
+  when it acts on one (the panel's `FocusNextTo`).
 
 `POST /local/v1/overlay/action`
 
@@ -406,6 +456,19 @@ Body `{"action": "<name>", "args": {…}}`. The launcher checks it against what 
 | `report` | `id` (a player's `id`), `reason` (a `report.reasons` code) | On an MKWMP server: `SendReportAsync(name, reason, "Player ID …. Names used: …")`, the server's own Report Abuse. Not registered / not 18+, a name that server cannot know, one report already waiting, Nextendo: 409 with the launcher's line. |
 | `copyReport` | `id` | Puts a plain-text report on the clipboard (the Player ID, the names of this session with when each was first seen, the network, the launcher's version) and shows a toast that says who to send it to (Nextendo staff, or the server's host). Nothing is sent anywhere. 409 when there is no clipboard (a launcher without a window). |
 | `quitGame` | | Answers 200; the mod then ends the game itself through the runtime (plugin API 4 `quit`). The mod asks first. |
+| `friendsShow` | `open`: `true` / `false` | The friends sidebar opened or closed (`GameOverlay.FriendsOpen`). Its own line (`friends.note` after a Copy or a broken rule) goes; opening on Nextendo asks for the list now, with the players met lately (the launcher panel's `OnOpened`). The page's `show` `""` closes it too. |
+| `friendAdd` | `entry`: the field's text | The launcher panel's Add: a gamertag (3-16 of A-Z a-z 0-9 _ -; spaces dropped) or, on Nextendo, a friend code (read leniently). 409 with the rule when it is not one: the text stays in `friends.entry` and the rule is `friends.note` (bad). Else the request (`AddFriendAsync` / `AddNextendoFriendAsync`), `entry` empties; the outcome is the launcher's note. 409 `"busy"` while a friend action runs, and when nobody is signed in. |
+| `friendAccept`, `friendDecline` | `key` of a `request` row | Accept / decline the request (on Nextendo by pid, else by name). |
+| `friendCancel` | `key` of a `sent` row | Cancel a request the player sent (an MKWMP server's). |
+| `friendRemove` | `key` of a `friend` or `nxFriend` row | Remove the friend. The mod asks first (`friends.text.removeTitle`, `removeBody`, `removeYes`). |
+| `friendBlock` | `key` of an `nxFriend` row | Block the player on Nextendo. The mod asks first (`blockTitle`, `blockBody`, `block`). |
+| `friendFavorite` | `key` of an `nxFriend` row, `favorite`: `true` / `false` | Add to / remove from the favourites. |
+| `friendAddMet` | `key` of a `person` row with an `action` | A request to that player met in a race (their friend code, which the launcher has). |
+| `friendCopyCode` | | The player's own friend code (Nextendo) to the clipboard; `friends.note` says how it went ("Copied", good; or bad). 404 without a code, 409 without a clipboard. |
+
+Every friend action is the launcher's own (`Mkwmp.Core/FriendsPanelModel.cs`, which the launcher's window uses too):
+404 `{"state":"gone"}` when the `key` is not a row of that kind any more, 409 `"busy"` while another friend action runs
+(the view's `busy` holds `"friends"` meanwhile), else 200 once done (202 after 15 s); how it went is the panel's note.
 
 - 200 `{"ok":true}`: done (how it went is the launcher's toast, and the view).
 - 202 `{"state":"pending"}`: still at it after 15 s (the toast and the view follow).
@@ -416,7 +479,8 @@ Body `{"action": "<name>", "args": {…}}`. The launcher checks it against what 
 - Limit: burst 30 then 5/s.
 
 Fixtures for the mod's tests, written by the launcher's harness from its demo data (the exact bytes of both
-answers): `mkwmp.exe --demo --shot <png> --toasts --toasts-json <file> --overlay-view-json <file>`.
+answers): `mkwmp.exe --demo --shot <png> --toasts --toasts-json <file> --overlay-view-json <file>`; on Nextendo
+(`tests/data/ingame_view_nx.json`, its friends sidebar): `mkwmp.exe --demo-nextendo --shot <png> --overlay-view-json <file>`.
 ## Room ID (removed in 1.0.0)
 
 `/local/v1/room` is gone: mkw-recomp's own number pad (0.1.15 on) answers the game's "search group ID"
