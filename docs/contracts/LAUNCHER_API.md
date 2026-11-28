@@ -192,11 +192,23 @@ Nextendo). Same `Authorization: Bearer <launcher_token>`; JSON body; answers 204
 - **What the launcher holds, in memory only** (`Mkwmp.Core/Lobby.cs`, `CurrentLobby`): the members of the last
   roster (this PC's player first), and for this online session (from the first roster to `left`, the game's end, or
   a roster on another network) each distinct name seen under a `uid`, with when it was first seen: a member with more
-  than one is flagged as renamed. `left` forgets all of it. **Nothing is written to disk**, logged (only counts) or
-  sent to any server; the player shares it by copying a report, or on an MKWMP server by opening Report Abuse filled
-  in. It is shown by the launcher's Current Lobby page and, in the game, by the overlay page's Lobby pane (below).
-- **"Previous Races" (1.5.4) is gone.** The launcher no longer stores any history: at start it deletes a leftover
-  `races\` folder beside client.toml (the old `lobby-*.json` files) and logs only how many files went.
+  than one is flagged as renamed. `left` forgets all of it. The lobby itself is **not written to disk**, logged
+  (only counts) or sent to any server; the player shares it by copying a report, or on an MKWMP server by opening
+  Report Abuse filled in. It is shown by the launcher's Current Lobby page and, in the game, by the overlay page's
+  Lobby pane (below).
+- **What the launcher keeps: "Previous Races", the last 5 races for 48 hours** (`Mkwmp.Core/RaceHistory.cs`). Each
+  `match` is one race: when it started, the network (Nextendo, or the MKWMP server's host), the referee key, and per
+  member of the lobby at that moment the `uid`, the name shown, `local`, and every name that `uid` showed in that
+  online session (with when each was first seen). The same key said twice is one race. One file, `races\races.json`
+  beside client.toml (`{"v":2,"races":[{"id","time","network","server","key","players":[{"uid","name","local",
+  "names":[{"name","first"}]}]}]}`), holding **at most the 5 newest races, none older than 48 hours**: the rule is
+  applied when a race is written, at start, whenever the history is read, and when the oldest race turns 48 hours
+  old while the launcher runs. What is read back is checked again (caps, ids, names, times; a race "in the future"
+  is dropped), and a file that is not one is deleted. At start, the 1.5.4 history (a `lobby-*.json` per session,
+  30 days) is read, its matches held to the same rule and moved into `races.json`, and the old files are deleted
+  with anything else in `races\` (a folder that is a link is only unlinked). **Local only**: never in a bug report,
+  a log line (counts only), a crash record or anything sent to a server; the player chooses to share one player's
+  report (Previous Races › player › Copy Report) and can clear the history.
 - The mod logs neither uids nor names (logs go into bug reports): only counts.
 
 ## In-game toasts (v1): GET /local/v1/toasts, POST /local/v1/toasts/{id}/action
