@@ -28,7 +28,7 @@ and full screen (docs/contracts/LAUNCHER_API.md, "In-game toasts (v1)" and "In-g
 Both are built on the launcher's side only; the mod's side (the polls and the drawing) is not written yet, so the
 window overlay below is still what every player gets. It stays as the way for a game whose mod does not draw. In
 overlay mode the launcher's own window opens on its Current Lobby page while the game is in an online lobby (B: home,
-with Back to the Game). The launcher stores nothing about other players ("Previous Races" of 1.5.4 is removed).
+with Back to the Game). The lobby is held in memory only; the launcher keeps only the last 5 races, for 48 hours, on this PC (Previous Races).
 ## 0. Summary of the decisions
 
 | # | Question | Decision |
