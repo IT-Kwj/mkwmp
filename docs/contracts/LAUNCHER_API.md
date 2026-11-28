@@ -325,7 +325,10 @@ action running). Limit: burst 20 then 5/s. 503 `{"state":"unavailable"}` while t
                "knob": "#FFFFFFFF", "hover": "#0D000000", "pressed": "#1A000000", "glyph": "#FF2B2B2B", "onGlyph": "#FFEBEBEB",
                "toast": "#FFFFFFFF", "outline": "#FF8A8A8A" },   // the player's theme with its contrast (no window: light or dark)
   "text": { "title": "MKWMP", "ok": "OK", "back": "Back", "backToGame": "Back to the Game", "close": "Close",
-            "cancel": "Cancel", "select": "Select" },
+            "cancel": "Cancel", "select": "Select",
+            "gameSettings": "Game Settings" },        // the list's heading over the game's own settings (plugin API 6:
+                                                      // the runtime's tabs), as the launcher's Settings; optional, English
+                                                      // when absent
   "entries": [ { "key": "game", "title": "Game", "icon": "gamepad", "separator": false, "locked": false, "soon": false },
                { "key": "lobby", "title": "Current Lobby", "icon": "friends", "separator": false, "locked": false, "soon": false } ],
   "busy": [ "report" ],                           // actions running now (their buttons are greyed)
@@ -373,7 +376,7 @@ entry's pane at the right; a hint bar at the bottom (A `text.select` / `text.ok`
   which asks first (`title`, `body`, `yes`, `no`) and then sends `quitGame`.
 - **Lobby** pane: `lobby.title` and `lobby.subtitle`; out of a lobby only `lobby.note`. In one, a row per player:
   the disc with `initials`, `name`, the `lobby.you` pill when `you`, and when `renamed` the warning mark with
-  `renamedLabel` and the `names` joined by " · " under the name. A on a row that is not `you` opens that player:
+  `renamedLabel` and the `names` joined by " · " under the name. A on a row opens that player (as the launcher's Current Lobby; on the `you` row without the actions):
   `renamedBody` (when renamed), `player.idLabel` with `playerId` and `player.idCaption`, the names under
   `player.namesHeader`, and the actions: **Report** (`player.report`; only when `canReport` and `report` is not
   null; greyed with `report.why` when `report.enabled` is false): the mod asks the reason (`report.what`,
