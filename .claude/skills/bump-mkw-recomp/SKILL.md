@@ -93,6 +93,14 @@ Minimum set:
 3. One full online race and one battle, PC + Deck; friend room via Room ID (mkw-recomp's number pad); voice in a friend room.
 4. `logs/mkw.log` grep: `sjlj:`, `fatal`, `crash`, frame-interval lines.
 
+## 7b. Fork release: publish the draft
+
+The fork's `release.yml` (tag `vNEW-mkwmp`) makes a **draft**. `gh release download` works on a draft (it is signed
+in), but the launcher's anonymous URL gets HTTP 404 until it is published. After the workflow finishes:
+`gh release edit vNEW-mkwmp -R anarqz/mkw-recomp --draft=false --latest`, then check
+`https://github.com/anarqz/mkw-recomp/releases/download/vNEW-mkwmp/mkw-recomp-NEW-mkwmp-windows-x64.zip` answers 302
+without credentials (and the noavx2 zip) before pinning the launcher or releasing MKWMP.
+
 ## 8. Commit
 
 Commit the report, checker updates and any probe fix, one commit each:
