@@ -211,6 +211,63 @@ Nextendo). Same `Authorization: Bearer <launcher_token>`; JSON body; answers 204
   report (Previous Races › player › Copy Report) and can clear the history.
 - The mod logs neither uids nor names (logs go into bug reports): only counts.
 
+## Cheat checks: POST /local/v1/race/flag
+
+The mod watches every player of an online race (game 1.8.0 only; research/docs/ANTICHEAT-ITEMS-SPEED-1.8.0.md): the
+items each one uses (the game's own `Vehicle_ItemUse` event, every kart) and how fast each kart moves (its positions,
+after each kart controller's update). It only reads the game's memory. When a player does what the game's own data
+makes impossible it says so at once, so the others can report them. Mod: `native/probe/src/anticheat.c` (the rules,
+`tests/test_anticheat.c`), `achook.c` (the hooks, who a race player is, the sending). Launcher: `Launcher.Cheat.cs`,
+`Lobby.cs` (`CurrentLobby.Flag`). Same `Authorization: Bearer <launcher_token>`; JSON body; answers 204 (taken, whether
+or not anything came of it), 400 `{"state":"invalid"}`, 401. Limit: burst 20 then 2/s. Additive: a launcher without
+the route answers 404, and after three 404s the mod sends no more that session (the flags stay in mkwmp.log).
+
+    {"uid":"<__us.uid of the member, max 1024 bytes>","name":"<PlayerStatic.name, max 64 bytes>",
+     "rule":"I3",                 // a letter I / S / T and a digit: the rule (below)
+     "level":"high"|"low",
+     "item":6,"itemName":"Lightning",   // item rules: game::ItemSlotType and its English name; 0 / "" otherwise
+     "count":4,"limit":3,"seconds":90,  // what was counted against what the game allows, over that span (0: the race)
+     "speed":1.20,"bound":1.03,         // speed rules: units/frame seen and the bound (0 otherwise)
+     "frame":1200,                      // race frame (60 a second)
+     "detail":"used 4 Lightning within 90 s; the game allows 3",   // English, for the log and Copy Report
+     "race":"<referee key of the match>"|"local-<n>"}               // the race it happened in
+
+- **Who.** The mod names a race player by the lobby member it is: the player table entry's net index -> the net
+  table's aid -> the Pia station with that aid -> the member whose `p2p_sid` / `p2p_lid` it is (the same join as the
+  game's pause-menu player list). A CPU, a player with no station, and **this PC's own player are never sent**.
+- **Levels.** `high`: impossible by the game's own data. `low`: suspicious, or a rule whose decoding is not proven
+  live yet. Each rule fires at most once per player, level and race.
+- **Rules** (thresholds in `anticheat.h`; V = read in the game's code, D = read in its data):
+
+  | Rule | What | Level |
+  |---|---|---|
+  | I3 | One player used more than 3 Lightning within 5100 frames (D: at most 3 exist at a time, none is handed out for 5400 frames after a use; uses of one player closer than 60 frames count once). Race modes only (not battle) | high |
+  | I3 | The race saw more than 3 Lightning within that span; 2 Spiny Shells within 5000 frames, 2 Bloopers within 1700, 2 Kameks within 2600 (D: one at a time) | low |
+  | I5 | A Lightning more than 900 frames before its 2700-frame gate (D), in a race this PC's kart was in from its start | high |
+  | I5 | Any gated kind (D: 1500 / 1800 / 2100 / 2700 frames) more than 300 frames before its gate | low |
+  | I1, I2, I4, I6 | More uses than obtains give; 3 single items within 60 frames or more than 12 within 600; more than 40 single items in a race; a kind the leader cannot get (I1 and I6 need the obtains and the rank, which the mod does not read yet) | low |
+  | S1 | Faster than 1.5 units/frame (2.35 x the 150cc base, above every legitimate product) for 300 frames, or more than 60 of 120 frames moving over 3.0 a frame (V: the game's clamp on a remote kart's velocity) | high |
+  | S2 | Faster than the class bound 0.83 / 0.93 / 1.03 units/frame (50 / 100 / 150cc: the base 1/1.57 (V) x 1.62, the best stat x star x the boost table's 1.2 x a 10 % margin) for 300 frames in a row, or 900 in all | high (120 frames: low) |
+  | S0, S3, S4, S5, T1 | Over the kart's own top speed; a boost state out of range or always on; fast with no boost at all; a star / the x1.05 state too long, more than 3 Bullet Bills at once; 5 position jumps of 30 or more outside respawns | low |
+
+  Speeds are the horizontal distance over 60 kart updates, divided by the larger of the updates and the wall time (a
+  slow PC draws a remote kart in wall time); windows with a respawn (actor state 7..11), Bullet Bill (the item or a
+  course cannon), gliding or a position jump, and the 30 frames after one, are not judged. The speed `high`s need the
+  units confirmed (this PC's own kart moves by its velocity each update) and turn `low` for a race in which this PC's
+  own kart went over the class bound.
+- **What the launcher does** (in memory only, with the current lobby): a `high` flag is a warning toast at once (the
+  game draws it, top right), once per player, rule and race: "<name>: possible cheating", the facts in plain words and
+  "Report it on Discord with Copy Report in Current Lobby."; the player is marked in Current Lobby ("Possible
+  cheating" on their row, the flags on their page) and Copy Report's text lists the flags (English detail, time, rule).
+  A `low` flag is logged as a count; only with Settings › Support › Debug mode on is it shown the same way (an info
+  toast "<name>: something unusual (Debug mode)"). The flags are forgotten with the online session (`left`, the game's
+  end). **Nothing is written to disk**; the launcher's log and the mod's log get rules, race player indexes and counts,
+  never an id or a name.
+- **Debug mode** (`MKWMP_TRACE_EDGES=1`) adds to mkwmp.log every item use (`anticheat: item p3 kind 6 (Lightning) at
+  race frame 2850`), a line per kart every 10 s (position, velocity, top speed, cc, boost level / frames, star, flags),
+  the item owner's events, and at each race's end one `anticheat: trace p3 ...` line per player (item uses with their
+  frames, speed percentiles, boost and exclusion counts, the rules raised).
+
 ## In-game toasts (v1): GET /local/v1/toasts, POST /local/v1/toasts/{id}/action
 
 Ported from Infinity's v4 overlay: **the game draws, the launcher decides.** The launcher's toasts (a friend is
@@ -388,7 +445,8 @@ entry's pane at the right; a hint bar at the bottom (A `text.select` / `text.ok`
   which asks first (`title`, `body`, `yes`, `no`) and then sends `quitGame`.
 - **Lobby** pane: `lobby.title` and `lobby.subtitle`; out of a lobby only `lobby.note`. In one, a row per player:
   the disc with `initials`, `name`, the `lobby.you` pill when `you`, and when `renamed` the warning mark with
-  `renamedLabel` and the `names` joined by " · " under the name. A on a row opens that player (as the launcher's Current Lobby; on the `you` row without the actions):
+  `renamedLabel` and the `names` joined by " · " under the name (a player the cheat checks flagged has the same mark:
+  `renamed` true, `renamedLabel` "Possible cheating", `renamedBody` the flags in plain words before the rename's text). A on a row opens that player (as the launcher's Current Lobby; on the `you` row without the actions):
   `renamedBody` (when renamed), `player.idLabel` with `playerId` and `player.idCaption`, the names under
   `player.namesHeader`, and the actions: **Report** (`player.report`; only when `canReport` and `report` is not
   null; greyed with `report.why` when `report.enabled` is false): the mod asks the reason (`report.what`,
