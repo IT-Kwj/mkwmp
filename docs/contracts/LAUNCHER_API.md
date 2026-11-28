@@ -256,9 +256,9 @@ the route answers 404, and after three 404s the mod sends no more that session (
   units confirmed (this PC's own kart moves by its velocity each update) and turn `low` for a race in which this PC's
   own kart went over the class bound.
 - **What the launcher does** (in memory only, with the current lobby): a `high` flag is a warning toast at once (the
-  game draws it, top right), once per player, rule and race: "<name>: possible cheating", the facts in plain words and
-  "Report it on Discord with Copy Report in Current Lobby."; the player is marked in Current Lobby ("Possible
-  cheating" on their row, the flags on their page) and Copy Report's text lists the flags (English detail, time, rule).
+  game draws it, top right), once per player, rule and race: the player's name over "Suspicious behavior: <the facts in plain words>"
+  (no call to action); the player is marked in Current Lobby ("Suspicious
+  behavior" on their row, the flags on their page) and Copy Report's text lists the flags (English detail, time, rule).
   A `low` flag is logged as a count; only with Settings › Support › Debug mode on is it shown the same way (an info
   toast "<name>: something unusual (Debug mode)"). The flags are forgotten with the online session (`left`, the game's
   end). **Nothing is written to disk**; the launcher's log and the mod's log get rules, race player indexes and counts,
@@ -446,7 +446,7 @@ entry's pane at the right; a hint bar at the bottom (A `text.select` / `text.ok`
 - **Lobby** pane: `lobby.title` and `lobby.subtitle`; out of a lobby only `lobby.note`. In one, a row per player:
   the disc with `initials`, `name`, the `lobby.you` pill when `you`, and when `renamed` the warning mark with
   `renamedLabel` and the `names` joined by " · " under the name (a player the cheat checks flagged has the same mark:
-  `renamed` true, `renamedLabel` "Possible cheating", `renamedBody` the flags in plain words before the rename's text). A on a row opens that player (as the launcher's Current Lobby; on the `you` row without the actions):
+  `renamed` true, `renamedLabel` "Suspicious behavior", `renamedBody` the flags in plain words before the rename's text). A on a row opens that player (as the launcher's Current Lobby; on the `you` row without the actions):
   `renamedBody` (when renamed), `player.idLabel` with `playerId` and `player.idCaption`, the names under
   `player.namesHeader`, and the actions: **Report** (`player.report`; only when `canReport` and `report` is not
   null; greyed with `report.why` when `report.enabled` is false): the mod asks the reason (`report.what`,
