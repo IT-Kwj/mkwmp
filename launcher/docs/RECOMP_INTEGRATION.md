@@ -364,6 +364,10 @@ the launcher runs the same command after it writes one (`RecompLibs.cs`, `Launch
 as one, as `libs_sync` before its GPU list). The files are not in the zip, so an update of the runtime never touches
 them (`RecompRuntime.Preserved`).
 
+The pinned 0.1.18-mkwmp (MKWMP's build of 0.1.18, anarqz/mkw-recomp) has 0.1.18's menu and mkw.ini keys:
+`RecompSettings.Has018Rows` takes it as 0.1.18. Its plugin API 5 and 6 add no setting; API 6 lets the mod's page
+ show these same rows in the game (`settings_rows`), and `hacks_lock` greys out turbo and the freeze keys online.
+
 ### 2.4 The three missing settings, and what each needs
 
 **GPU picker.** `gpu_index` is an index into `vkEnumeratePhysicalDevices` order; unset means the first usable
