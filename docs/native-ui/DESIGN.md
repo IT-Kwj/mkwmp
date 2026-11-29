@@ -121,8 +121,8 @@ Shipped as a named extension (`api->extension("ui", 1)`) so it does not consume 
 - **Crash isolation:** every callback under `plat_guard_run`; a fault drops that owner's items and shows one notice.
   Today mod pages are NOT guarded (`plugin.c:125-129`) and `plat_guard_run` before `mem_init` in the start-screen
   process is unverified — test first.
-- **Escape hatch `canvas`:** a region the mod fills with triangles (API 5 path) for the few things descriptors cannot
-  express (camera tiles). Optional; may ship later (see §8, game-UI rule).
+- **`canvas` (in v1):** a region the mod fills with triangles (API 5 path) for what descriptors cannot express
+  (camera tiles); the runtime clips it to the region and guards the callback.
 
 ## 7. Phases
 
@@ -136,12 +136,13 @@ Shipped as a named extension (`api->extension("ui", 1)`) so it does not consume 
 
 UI-only fork builds never change the game id, so testing is "swap mkw.exe".
 
-## 8. Decisions needed from the user
+## 8. Decisions (user, 2026-11-29)
 
-1. **Licence:** OK to release the ported launcher/ingame UI code under MIT inside the fork (you are the sole author)?
-   The alternative (a GPL kit) would make the fork's binary GPL and contradict its MIT licence.
-2. **"Nothing online" scope:** upstream already ships LAN rows, the GameBanana mod browser, the GitHub update check
-   and a Discord link. Proposal: keep the mod browser and the runtime update check (not online *play*), keep upstream's
-   LAN rows only under `classic`/hidden in native, drop the Discord link from native.
-3. **`canvas` in the extension:** ship it (needed later for camera tiles drawn by the mod) or descriptors only?
-4. **The WPF launcher after phase 4:** retire it, or keep it as the Windows installer/updater only?
+1. **Licence:** the ported launcher/ingame UI code is released under **MIT inside the fork** (the owner is its sole
+   author); MKWMP itself stays GPL-3.0-or-later. Nothing from NSW-Home, ideas only.
+2. **"Nothing online" = no online *play*.** The fork keeps everything upstream has, LAN play included (mkw-recomp
+   supports LAN; MKWMP supports online). Everything about MKWMP's online servers (server picker, seat, friends, lobby,
+   voice/camera, report, privacy, names...) lives in the MKWMP mod: Mods > MKWMP > Options and the `Online` tab.
+3. **`canvas` ships in v1** of the "ui" extension, beside the descriptors (crash-guarded like every callback).
+4. **The WPF launcher becomes a thin Windows installer/updater** after phase 4: first install (dump, fork runtime,
+   mod) and updates of the fork and the mod; all its pages go away.
