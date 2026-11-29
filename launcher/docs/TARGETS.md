@@ -171,8 +171,8 @@ an install which is not the same fork (`LineageSuffix`) and was not installed by
 with `InstallRuntimeAsync(folder, cancel)` and `CancelRuntimeInstall()`; after an install the
 target's own `Detect` must name the pinned version, and the folder becomes client.toml's `game`.
 
-**mkw-recomp**: `Targets/MkwRecomp/RecompRuntime.cs` (0.1.19-mkwmp, the Windows zip of
-github.com/anarqz/mkw-recomp: upstream 0.1.19 with plugin API 5 and 6). What its setup then does with the player's game, and how the
+**mkw-recomp**: `Targets/MkwRecomp/RecompRuntime.cs` (0.1.20-mkwmp, the Windows zip of
+github.com/anarqz/mkw-recomp: upstream 0.1.20 with plugin API 5 and 6). What its setup then does with the player's game, and how the
 launcher can drive it: `RECOMP_INTEGRATION.md`.
 
 ### A setup the launcher runs
