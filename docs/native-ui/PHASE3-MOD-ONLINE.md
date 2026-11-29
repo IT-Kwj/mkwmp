@@ -384,3 +384,21 @@ pages are written once.
 | D10 | The top bar's row of friends' avatars and the home status line's server text (rows 6 and 11)? | Do not rebuild them. One Friends chip with the online count and the home card's subtitle carry the same facts within the registry's limits |
 | D11 | Change server or network (Nextendo / MKWMP) while a game runs? | No: chosen in the start screen, shown disabled in game with one line of why (the game cannot change networks while it runs) |
 | D12 | When does the old in-game overlay code go (M10)? | With the first mkwmp release whose only supported runtime is the native-UI fork; not before |
+
+## 8. Decisions (user, 2026-11-29)
+
+Asked one by one: D2, D3, D4, D5, D6, D7. The others take the recommendation above.
+
+- **D1:** close the header gaps in version 1 now (F3, F4).
+- **D2 (changed from the recommendation):** the mod brings its own updater: an executable on Windows, a shell script
+  on Linux, shipped inside the mod's folder. The mod detects a new version and offers "Update". The updater runs
+  outside the game process, swaps the mod's files and the fork's files when a new pinned runtime is needed, then starts
+  the game again. The thin WPF installer keeps first install and the one-time import of launcher-era data (D9), not
+  updates. M11 grows into "update detection + the mod's updater".
+- **D3:** the PIN stays plain in `mkwmp.ini` per player profile; only the Nextendo refresh token is protected.
+- **D4:** seat mode "start" is dropped; the seat is taken at Online Play.
+- **D5:** Friends is a page first (dock icon, chip with the online count, Online tab entry).
+- **D6:** a required update is forced for going online only, never for offline play; the seat status gains a
+  minimum-version field (server change).
+- **D7:** Nextendo is in the first native release; M8 starts early.
+- **D8–D12:** as recommended.
