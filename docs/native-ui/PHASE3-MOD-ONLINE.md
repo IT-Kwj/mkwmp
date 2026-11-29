@@ -402,3 +402,27 @@ Asked one by one: D2, D3, D4, D5, D6, D7. The others take the recommendation abo
   minimum-version field (server change).
 - **D7:** Nextendo is in the first native release; M8 starts early.
 - **D8–D12:** as recommended.
+### 8.1 What M11 needs outside the mod (written with the mod's side, 2026-11-29)
+
+The mod's side of D2 and D6 is in `native/probe/src/online/update.[ch]`, `src/ui/page_about.[ch]` and
+`src/updater/` (the updater: `updater.c` for Windows, `mkwmp-updater.sh` for Linux). Three things are not the mod's:
+
+- **Seat server (D6), `rust/`: `GET /seat/v1/status` gains `minModVersion`.** A string, a semantic version
+  (`"2.0.0"`, `"2.1.0-rc.1"`), from a new setting `[seats] min_mod_version`; the field is left out when the setting
+  is unset (the default: no minimum). The mod reads exactly that name (`update_seat_status`): a mod whose own version
+  is older refuses Online Play on that server with a text that names both versions, and plays offline as before; a
+  missing or unreadable field asks for nothing; a development build (a version that is no release's) is never
+  refused. It is advice to an honest client, not enforcement: a server that must keep old mods out has to refuse
+  them itself, which needs the mod's version in `POST /seat/v1/sessions` (a second, optional field `modVersion` and
+  `426 UPDATE_REQUIRED`; not done on either side). SEAT_API.md's row for the status needs the field.
+- **The sign-in in the game, `seatd.c`: one call before a seat is taken**, `update_online_gate(base, why, cap)`
+  (it asks the server's status and answers 1 with the words for the player when the mod is too old), next to the
+  hacks refusal; and `update_set_quit(api->quit)` in `backend_plugin.c` so "Update and restart" closes the game by
+  itself (without it the page tells the player to close it; the updater waits either way).
+- **The release (`tools/release/`): one more asset, `mkwmp-mod-<version>.zip`, listed in the signed `SHA256SUMS`.**
+  It is `build_plugin.py --package`'s zip under that name (today the mod's zip exists only inside the launcher's
+  zip). The updater takes nothing else from a release: the list, its signature, that zip. A release without it is
+  shown as "out" but not offered for installing. When a mod version needs another mkw-recomp, `native/probe/
+  runtime.pin` goes into the package (`key=value` lines: `version`, `repo`, `tag`, `game_id`, and per build
+  `windows-x64.asset`, `.sha256`, `.exe_sha256`, the same for `windows-x64-noavx2` and `linux-x64`); it is covered by
+  the zip's signed hash, and names the fork's release asset and hashes as `RecompRuntime.cs` does for the launcher.
