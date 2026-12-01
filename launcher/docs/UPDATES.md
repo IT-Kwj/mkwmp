@@ -320,18 +320,19 @@ helper with the exe (the exe last, all of them rolled back together), installed 
 
 ### `tools/release` (from 1.4.0)
 
-A release is **exactly four assets**:
+A release is **exactly five assets** (four from 1.4.0 to 1.6.4, without the mod's own zip):
 
 | Asset | What |
 |---|---|
+| `mkwmp-mod-<version>.zip` | from 1.6.5: the MKWMP mod alone (`mkwmp/`, for mkw-recomp's `mods/` folder), byte for byte the launcher zip's `game/mkwmp-mod.zip`. From 1.6.5 the launcher no longer starts the game (`Retirement.cs`): players install this into mkw-recomp 0.1.21 or later (`docs/MKW-RECOMP.md`), and the mod's own updater downloads it. |
 | `mkwmp-<version>-windows-x64.zip` | the launcher, under `mkwmp/`: `mkwmp.exe`, its native `*.dll`, `updater.exe`, `i18n/`, `licenses/`, `mkwmp-launcher.png`, `CHANGELOG.md`, `game/` (`winmm.dll`, `mkwmp-voice.dll`, `mkwmp-mod.zip`, their signed `SHA256SUMS`), `LICENSE`, `NOTICE.md`, `README.txt`. At once the download for a new player, what `install-mkwmp.sh` installs under Proton, and the package the helper installs. |
 | `mkwmp-server-<version>.zip` | the server, flat: `server` (Linux x86-64, static, mode 755), `server.exe` (Windows x86-64), `LICENSE`, `NOTICE.md`, `licenses/`, `README.txt` (docs/HOSTING.md and the deploy script). |
-| `SHA256SUMS`, `SHA256SUMS.sig` | `# mkwmp <version>` and the two zips' hashes, signed (Ed25519) with the release key. The zip's hash in it authenticates every file of an update. |
+| `SHA256SUMS`, `SHA256SUMS.sig` | `# mkwmp <version>` and the zips' hashes, signed (Ed25519) with the release key. The zip's hash in it authenticates every file of an update. Every reader looks up its own zip's line and ignores the others, so the third line breaks no launcher. |
 
-Nothing loose: no executable, DLL or mod zip of its own, no Linux launcher. `install-mkwmp.sh` and
+Nothing loose: no executable or DLL of its own, no Linux launcher. `install-mkwmp.sh` and
 `artwork.json` are read from the repository at the tag (`raw.githubusercontent.com/anarqz/mkwmp/v<version>/tools/linux/…`;
 `site/install.sh` falls back to `main`). The version is the launcher's (`launcher/Directory.Build.props`),
-the tag `v<version>`. A test version (`X.Y.Z-rc.N`, the alpha channel) is the same four assets under the tag
+the tag `v<version>`. A test version (`X.Y.Z-rc.N`, the alpha channel) is the same assets under the tag
 `alpha-v<version>`, a GitHub prerelease that is never "Latest": `tools/release/README.md`.
 
 The scripts:
@@ -346,10 +347,10 @@ The scripts:
 3. `release.sh publish` (the Mac): downloads the working file; `make_zips.py` builds the launcher zip
    from it (fixed date and modes, refusing a `.toml`, `logs/`, anything in `game/` but the three files,
    a missing `mkwmp.exe` / `updater.exe`, or the pre-1.4.0 names) with `game/SHA256SUMS(.sig)` signed,
-   and the server zip from the two servers; `sign_sums.py` lists and signs the two zips; uploads the
-   four; checks the draft holds exactly them besides the working file (else it stops, unpublished);
-   deletes the working file; publishes. `release.sh publish --dry-run` does everything up to the
-   upload and lists the four files.
+   the server zip from the two servers, and the mod's zip (its `game/mkwmp-mod.zip`, checked to be the
+   mod's layout); `sign_sums.py` lists and signs the three zips; uploads the five; checks the draft
+   holds exactly them besides the working file (else it stops, unpublished); deletes the working file;
+   publishes. `release.sh publish --dry-run` does everything up to the upload and lists the five files.
 
 Compatibility:
 
