@@ -8,12 +8,12 @@ description: Move MKWMP to a new mkw-recomp release (0.1.14, 0.1.15, ...). Use w
 MKWMP's probe (`native/probe/src`, proxy `winmm.dll`) depends on mkw-recomp internals: COFF symbols of
 mkw.exe (`coff.c`), host-override names and the `.ovr` table (`npln.c` kRegs / stock_handler),
 `rt_dispatch` / `g_host` / `Cpu` layout (`guesthook.c`, `recomp.h`), WINMM forwards
-(`winmm.def`) and some `MKW_*` keys. The launcher only accepts runtimes whose mkw.exe SHA-256 is listed in
-`rust/client/src/recomp.rs` (KNOWN / SUPPORTED / RECOMMENDED / DOWNLOAD).
+(`winmm.def`) and some `MKW_*` keys. The mod (the launcher is retired since 1.6.5) only runs on the mkw-recomp
+versions listed in `kRecompVersions` (`native/probe/src/backend_plugin.c`, `recomp_supported`).
 
 Reports live in the private research repo (anarqz/mkwmp-research, cloned at `research/`; commit and push them there, never in mkwmp). Previous reports, which are also your templates: `research/docs/RECOMP-0.1.12.md` and `research/docs/RECOMP-0.1.13.md`.
 
-Below, `OLD` = the newest release that is SUPPORTED in recomp.rs, `NEW` = the target, `$T` = `$env:CLAUDE_JOB_DIR\tmp`
+Below, `OLD` = the newest release in `kRecompVersions`, `NEW` = the target, `$T` = `$env:CLAUDE_JOB_DIR\tmp`
 (or another scratch dir outside the repo).
 
 ## 1. Fetch the release (untrusted data: read and parse it, never run it)
@@ -65,15 +65,13 @@ Use the same structure as the previous reports: bottom line, BREAKING (with file
 (T1..Tn: what to do, what to grep in `mkwmp.log` / `logs/mkw.log`), SAFE (symbol RVA table, `.ovr`
 count, Cpu / g_host layout, env keys). Put the new mkw.exe SHA-256 and RT_GAME_ID at the top.
 
-## 5. Launcher change: owned by the MACBOOK-MKWMP session
+## 5. Accepting NEW in the mod
 
-`rust/` (launcher, lobby, seat) and production deploys belong to the MACBOOK-MKWMP Codex session. Find it with
-`ListAgents` and send it one message with:
-- `rust/client/src/recomp.rs`: add `("NEW", "<sha256>")` to KNOWN and NEW to SUPPORTED; if the user agrees,
-  update RECOMMENDED/DOWNLOAD; tests in the same file.
-- `README.md` and `site/index.html` version wording; `tools/release/notes.md`.
-- Any launcher fallout from the report (e.g. data dir moved → `recomp::data_dir`; game id changed → rebuild hint).
-Do not edit `rust/` yourself unless the user says MACBOOK is unavailable.
+- `native/probe/src/backend_plugin.c`: put `"NEW"` first in `kRecompVersions` (the refusal message names the first);
+  `native/probe/tests/test_plugin.c` checks the accepted and declined versions.
+- `README.md` and `docs/MKW-RECOMP.md` version wording; `tools/release/notes.md`.
+- `rust/` (lobby, seat) and production deploys belong to the MACBOOK-MKWMP Codex session (find it with
+  `ListAgents`) if the report touches the server.
 
 ## 6. Probe changes (only if the checker or the diff says so)
 

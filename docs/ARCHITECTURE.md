@@ -64,6 +64,8 @@ A self-hosted lobby uses a self-signed certificate for the host names the game a
 
 ## The launcher (`mkwmp-launcher`, crate `rust/client`)
 
+> Retired: the launcher's interface moved into mkw-recomp 0.1.21, and the launchers (this Rust one, then the C# one) were removed from the repository in 1.7.0. Players run the MKWMP mod in mkw-recomp (docs/MKW-RECOMP.md); the mod does what this section describes. Kept for the history of the seat and launcher contracts.
+
 1. It reads `client.toml`: server URL, gamertag, PIN, game folder and background settings.
 2. With the window open, or from the tray, it signs in a *presence* and follows friends. It never takes a seat this way.
 3. On PLAY it updates itself and the game patch from GitHub releases (signed `SHA256SUMS`), then takes a seat or queues.
