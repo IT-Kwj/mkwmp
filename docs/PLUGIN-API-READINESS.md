@@ -228,3 +228,36 @@ In the game, also:
 
 Not yet:
 - a confirmation before Remove;
+
+## PortWorld-PS5: the mod built into the title
+
+[PortWorld-PS5](https://github.com/elmonomalvad0/PortWorld-PS5) (GPL-3.0-or-later) is a static recomp of the game for
+the PS5. Its runtime is mkw-recomp 0.1.13's, so it carries the same plugin API. The console loads no libraries, so
+PortWorld builds the mod into its executable (`tools/build/build.py --target ps5 --plugin <this repo>/native/probe`,
+see its `runtime/plugin/README.md`). Its table is laid out as plugin API version 6, with the "ui" extension: the mod
+runs in native mode there, with its pages in PortWorld's overlay. In code the host is never named: the build is "the
+built-in build" (`MKWMP_BUILTIN`).
+
+- `build_builtin.py` writes `builtin-plugin.json`, the list PortWorld compiles, from `build_plugin.py`'s lists. It
+  also fetches what the console build needs into `build/builtin/`, each pinned by SHA-256: mbedTLS 3.6.8 and curl's
+  extract of Mozilla's CA roots. Run it before PortWorld's build. `--check` compiles and links the PS5 list for
+  x86_64-freebsd with Zig, since the payload SDK's libc is FreeBSD's. CI runs it (`probe-linux.yml`).
+- With `MKWMP_BUILTIN=1`, the runtime's settings are `PW_*` (`MKWMP_CFG`, `rtapi.h`), and the runtime check accepts the
+  runtime the mod was built with.
+- The PS5's platform files:
+  - `plat_ps5.c`:
+    - no `/proc`: the title's data folder stands for the game's folder, and `mincore` checks for readable memory;
+    - no libraries (`plat_dl_*` answer NULL, so voice and camera are off);
+    - name lookups through the console's resolver (`plat_dns_ipv4`, `sceNetResolver`). The title's `getaddrinfo` is
+      the SDK platform library's, which refuses every name.
+  - `plat_secret_ps5.c`:
+    - random numbers from `kern.arandom`, else `/dev/urandom`, else RDRAND. Not the SDK's `arc4random_buf`, a
+      splitmix64 seeded from the clock.
+    - plain secret files: there is one user, and exFAT has no file modes;
+    - the console's browser (`sceSystemServiceLaunchWebBrowser`, declared strong: a weak reference was bound to 0).
+  - `plat_http_ps5.c` + `http_parse.c`: its own HTTP/1.1 client (curl's redirect rules), over `plat_tls_mbedtls.c`.
+  - `plat_tls_mbedtls.c` + `mkwmp_mbedtls_config.h`: TLS 1.2 and 1.3. It checks the ghost transfers against their
+    one CA, and the HTTP client against Mozilla's roots (`plat_tls_new_public`).
+  - `ingame_none.c`: no in-game overlay of the mod's own; PortWorld's overlay draws the mod's pages.
+- The Nextendo sign-in opens in the console's browser, and its answer comes back to `127.0.0.1` on the console. A
+  sign-in from a phone, by a QR code to the console's network address, is built only with `MKWMP_NX_LAN_SIGN_IN=1`.
