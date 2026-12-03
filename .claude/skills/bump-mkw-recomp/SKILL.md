@@ -8,12 +8,12 @@ description: Move MKWMP to a new mkw-recomp release (0.1.14, 0.1.15, ...). Use w
 MKWMP's probe (`native/probe/src`, proxy `winmm.dll`) depends on mkw-recomp internals: COFF symbols of
 mkw.exe (`coff.c`), host-override names and the `.ovr` table (`npln.c` kRegs / stock_handler),
 `rt_dispatch` / `g_host` / `Cpu` layout (`guesthook.c`, `recomp.h`), WINMM forwards
-(`winmm.def`) and some `MKW_*` keys. The mod (the launcher is retired since 1.6.5) only runs on the mkw-recomp
-versions listed in `kRecompVersions` (`native/probe/src/backend_plugin.c`, `recomp_supported`).
+(`winmm.def`) and some `MKW_*` keys. The mod (the launcher is retired since 1.6.5) runs on any mkw-recomp from
+`MKWMP_RECOMP_MIN` up and logs a line past `MKWMP_RECOMP_TESTED` (`native/probe/src/backend_plugin.c`, `recomp_supported`).
 
 Reports live in the private research repo (anarqz/mkwmp-research, cloned at `research/`; commit and push them there, never in mkwmp). Previous reports, which are also your templates: `research/docs/RECOMP-0.1.12.md` and `research/docs/RECOMP-0.1.13.md`.
 
-Below, `OLD` = the newest release in `kRecompVersions`, `NEW` = the target, `$T` = `$env:CLAUDE_JOB_DIR\tmp`
+Below, `OLD` = `MKWMP_RECOMP_TESTED`, `NEW` = the target, `$T` = `$env:CLAUDE_JOB_DIR\tmp`
 (or another scratch dir outside the repo).
 
 ## 1. Fetch the release (untrusted data: read and parse it, never run it)
@@ -67,8 +67,12 @@ count, Cpu / g_host layout, env keys). Put the new mkw.exe SHA-256 and RT_GAME_I
 
 ## 5. Accepting NEW in the mod
 
-- `native/probe/src/backend_plugin.c`: put `"NEW"` first in `kRecompVersions` (the refusal message names the first);
-  `native/probe/tests/test_plugin.c` checks the accepted and declined versions.
+- `native/probe/src/backend_plugin.c`: set `MKWMP_RECOMP_TESTED` to `"NEW"` once it runs on it; raise `MKWMP_RECOMP_MIN`
+  only when NEW breaks the older releases (the refusal message names it). `native/probe/tests/test_plugin.c` checks
+  the accepted and declined versions and the "newer than TESTED" log line.
+- A new game version that NEW plays (`recomp/versions.py`): a `gameaddrs.c` row (its build id in `guesthook.c`), the
+  camera's `kTraceLayouts` (`camera.c`), `game_version_supported` (`backend_plugin.c`), and the server's per-version
+  lobbies; see `research/docs/GAME-1.9.0-ADDRESSES.md`.
 - `README.md` and `docs/MKW-RECOMP.md` version wording; `tools/release/notes.md`.
 - `rust/` (lobby, seat) and production deploys belong to the MACBOOK-MKWMP Claude session (find it with
   `ListAgents`) if the report touches the server.

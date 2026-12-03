@@ -174,7 +174,7 @@ Limit: burst 5 then 1/s for the two together.
 ## The current lobby: POST /local/v1/roster
 
 Who is in the game's online lobby **now**, by the id the **server** gave them, next to the name their game shows.
-Research: research/docs/LOBBY-ROSTER-1.8.0.md (the game's member tree). Game 1.8.0 only; both backends (MKWMP,
+Research: research/docs/LOBBY-ROSTER-1.8.0.md (the game's member tree). Games 1.8.0 and 1.9.0 only; both backends (MKWMP,
 Nextendo). Same `Authorization: Bearer <launcher_token>`; JSON body; answers 204 (taken), 400 `{"state":"invalid"}`,
 401. Limit: burst 10 then 1/s. The request is unchanged since 1.5.4 (the mod needs no change for it).
 
@@ -213,7 +213,7 @@ Nextendo). Same `Authorization: Bearer <launcher_token>`; JSON body; answers 204
 
 ## Cheat checks: POST /local/v1/race/flag
 
-The mod watches every player of an online race (game 1.8.0 only; research/docs/ANTICHEAT-ITEMS-SPEED-1.8.0.md): the
+The mod watches every player of an online race (games 1.8.0 and 1.9.0 only; research/docs/ANTICHEAT-ITEMS-SPEED-1.8.0.md): the
 items each one uses (the game's own `Vehicle_ItemUse` event, every kart) and how fast each kart moves (its positions,
 after each kart controller's update). It only reads the game's memory. When a player does what the game's own data
 makes impossible it says so at once, so the others can report them. Mod: `native/probe/src/anticheat.c` (the rules,
